@@ -77,3 +77,21 @@
     },
   },
 };
+
+const postsPaths = require("./posts.openapi");
+for (const [ruta, metodos] of Object.entries(postsPaths)) {
+  module.exports.paths[ruta] = { ...(module.exports.paths[ruta] || {}), ...metodos };
+}
+// Agrupa TODAS las operaciones por método HTTP (GET, POST, PUT, DELETE)
+const metodosHttp = ["get", "post", "put", "delete"];
+
+for (const metodos of Object.values(module.exports.paths)) {
+  for (const metodo of metodosHttp) {
+    if (metodos[metodo]) {
+      metodos[metodo].tags = [metodo.toUpperCase()];
+    }
+  }
+}
+
+// Define el orden de los grupos
+module.exports.tags = metodosHttp.map((m) => ({ name: m.toUpperCase() }));

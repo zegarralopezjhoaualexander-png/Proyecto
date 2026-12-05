@@ -1,6 +1,8 @@
 const express = require("express");
 const swaggerUi = require("swagger-ui-express");
 const openapi = require("./Docs/openapi.js");
+const productosController = require("./src/lib/controllers/productos.controllers.js");
+const rutasPost = require("./rutas.post.js");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -9,6 +11,11 @@ app.use(express.json());
 
 app.use("/api-Docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
+// POST
+app.post("/api/productos", productosController.crear);
+app.use(rutasPost);
+
+// GET
 app.get("/api/saludo", (req, res) => {
   res.json({ mensaje: "Hola desde mi API" });
 });

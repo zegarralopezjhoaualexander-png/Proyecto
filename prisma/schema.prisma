@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Videojuego {
+  id          Int             @id @default(autoincrement())
+  nombre      String
+  fecha       DateTime
+  createdAt   DateTime        @default(now())
+  categoriaId Int?
+  categoria   Categoria?      @relation(fields: [categoriaId], references: [id])
+  detalles    DetallePedido[]
+}
+
+model Categoria {
+  id          Int          @id @default(autoincrement())
+  nombre      String       @unique
+  createdAt   DateTime     @default(now())
+  videojuegos Videojuego[]
+}
+
+model Cliente {
+  id        Int      @id @default(autoincrement())
+  nombre    String
+  correo    String   @unique
+  celular   String?
+  createdAt DateTime @default(now())
+  pedidos   Pedido[]
+}
+
+model Cupon {
+  id        Int      @id @default(autoincrement())
+  codigo    String   @unique
+  descuento Int
+  activo    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  pedidos   Pedido[]
+}
+
+model Pedido {
+  id        Int             @id @default(autoincrement())
+  codigo    String          @unique
+  total     Decimal         @db.Decimal(10, 2)
+  estado    String          @default("PENDIENTE")
+  createdAt DateTime        @default(now())
+  clienteId Int
+  cliente   Cliente         @relation(fields: [clienteId], references: [id])
+  cuponId   Int?
+  cupon     Cupon?          @relation(fields: [cuponId], references: [id])
+  detalles  DetallePedido[]
+}
+
+model DetallePedido {
+  id             Int        @id @default(autoincrement())
+  cantidad       Int        @default(1)
+  precioUnitario Decimal    @db.Decimal(10, 2)
+  pedidoId       Int
+  pedido         Pedido     @relation(fields: [pedidoId], references: [id])
+  videojuegoId   Int
+  videojuego     Videojuego @relation(fields: [videojuegoId], references: [id])
+}
