@@ -65,18 +65,18 @@ const paginaParams = [
     schema: { type: "integer", minimum: 1, maximum: 100, default: 10, example: 10 },
   },
   {
-    name: "nombre",
-    in: "query",
-    required: false,
-    description: "Filtra por nombre (búsqueda sin distinguir mayúsculas)",
-    schema: { type: "string", example: "Zelda" },
-  },
-  {
     name: "categoriaId",
     in: "query",
     required: false,
     description: "Filtra por categoría",
     schema: { type: "integer", minimum: 1, example: 1 },
+  },
+  {
+    name: "nombre",
+    in: "query",
+    required: false,
+    description: "Filtra por nombre (búsqueda sin distinguir mayúsculas)",
+    schema: { type: "string", example: "Zelda" },
   },
 ];
 
@@ -106,7 +106,7 @@ const ejemploListaPaginada = {
       fecha: "2026-12-03T00:00:00.000Z",
       createdAt: "2026-12-03T00:00:00.000Z",
       categoriaId: 1,
-      categoria: { id: 1, nombre: "Acción", createdAt: "2026-12-01T00:00:00.000Z" },
+      categoria: { id: 1, nombre: "Acción" },
     },
   ],
   meta: {
@@ -123,6 +123,9 @@ module.exports = {
   "/api/Videojuego": {
     get: {
       summary: "Lista de Videojuego con su categoría",
+      tags: ["Videojuego"],
+      description:
+        "Acceso público. No requiere autenticación. Admite paginación (page, limit) y filtros (nombre, categoriaId).",
       parameters: paginaParams,
       responses: {
         200: {

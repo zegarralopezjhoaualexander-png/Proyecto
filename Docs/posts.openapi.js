@@ -49,9 +49,81 @@ const idParam = {
   schema: { type: "integer", example: 1 },
 };
 
+const parametrosListar = (listar) => {
+  if (!listar) return [];
+  const params = [
+    {
+      name: "page",
+      in: "query",
+      required: false,
+      description: "Número de página (mínimo 1)",
+      schema: { type: "integer", minimum: 1, default: 1, example: 1 },
+    },
+    {
+      name: "limit",
+      in: "query",
+      required: false,
+      description: "Resultados por página (máximo 50)",
+      schema: { type: "integer", minimum: 1, maximum: 50, default: 10, example: 10 },
+    },
+  ];
+  if (listar.filtros.id) {
+    params.push({
+      name: "id",
+      in: "query",
+      required: false,
+      description: "Filtra por id exacto",
+      schema: { type: "integer", minimum: 1, example: 1 },
+    });
+  }
+  if (listar.filtros.nombre) {
+    params.push({
+      name: "nombre",
+      in: "query",
+      required: false,
+      description: "Filtra por nombre (contains, sin distinguir mayúsculas)",
+      schema: { type: "string", example: "Acción" },
+    });
+  }
+  return params;
+};
+
+const respuestaPaginada = (salida) => ({
+  description: "Lista paginada",
+  content: {
+    "application/json": {
+      schema: {
+        type: "object",
+        properties: {
+          data: { type: "array", items: salida },
+          meta: {
+            type: "object",
+            properties: {
+              page: { type: "integer", example: 1 },
+              limit: { type: "integer", example: 10 },
+              total: { type: "integer", example: 1 },
+              totalPages: { type: "integer", example: 1 },
+            },
+          },
+        },
+      },
+      example: {
+        data: [
+          {
+            id: 1,
+            nombre: "Acción",
+            createdAt: "2026-12-11T00:00:00.000Z",
+          },
+        ],
+        meta: { page: 1, limit: 10, total: 1, totalPages: 1 },
+      },
+    },
+  },
+});
+
 const paths = {};
 
-for (const { ruta, campos } of recursos) {
+for (const { ruta, campos, listar } of recursos) {
   const entrada = esquemaEntrada(campos);
   const { required, ...entradaParcial } = entrada; // en PUT ningún campo es obligatorio
   const salida = esquemaSalida(campos);
@@ -60,8 +132,11 @@ for (const { ruta, campos } of recursos) {
     get: {
       summary: `Lista de ${ruta}`,
       tags: [ruta],
+      ...(listar ? { parameters: parametrosListar(listar) } : {}),
       responses: {
-        200: { description: "Lista", content: json({ type: "array", items: salida }) },
+        200: listar
+          ? respuestaPaginada(salida)
+          : { description: "Lista", content: json({ type: "array", items: salida }) },
       },
     },
     post: {

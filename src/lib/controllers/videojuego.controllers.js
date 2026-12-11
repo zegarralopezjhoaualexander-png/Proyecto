@@ -77,7 +77,7 @@ exports.listar = manejar(async (req, res) => {
     );
   }
 
-  const [total, videojuegos] = await prisma.$transaction([
+  const [total, videojuegos] = await Promise.all([
     prisma.videojuego.count({ where }),
     prisma.videojuego.findMany({
       where,
@@ -92,14 +92,7 @@ exports.listar = manejar(async (req, res) => {
 
   res.json({
     data: videojuegos,
-    meta: {
-      total,
-      page,
-      limit,
-      totalPages,
-      hasNextPage: page < totalPages,
-      hasPrevPage: page > 1,
-    },
+    meta: { page, limit, total, totalPages },
   });
 });
 
