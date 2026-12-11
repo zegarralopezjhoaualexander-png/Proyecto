@@ -15,6 +15,9 @@ const recursos = [
     campos: {
       nombre: { type: "string", required: true, example: "Acción" },
     },
+    listar: {
+      filtros: { id: "integer", nombre: "texto" },
+    },
   },
   {
     ruta: "Cliente",
@@ -70,6 +73,15 @@ const leerId = (valor) => {
   return id;
 };
 
+const leerEnteroPositivo = (valor, porDefecto, nombre) => {
+  if (valor === undefined || valor === null || valor === "") return porDefecto;
+  const numero = Number(valor);
+  if (!Number.isInteger(numero) || numero <= 0) {
+    throw new ErrorHttp(400, `${nombre} debe ser un número entero mayor que cero`);
+  }
+  return numero;
+};
+
 // Deja pasar solo los campos definidos y convierte las fechas
 const preparar = (campos, body, parcial) => {
   const data = {};
@@ -108,12 +120,48 @@ const manejar = (fn) => async (req, res) => {
   }
 };
 
-for (const { ruta, modelo, campos } of recursos) {
+for (const { ruta, modelo, campos, listar } of recursos) {
   const db = () => prisma[modelo];
   const base = `/api/${ruta}`;
 
   router.get(base, verificar, manejar(async (req, res) => {
-    res.json(await db().findMany({ orderBy: { id: "asc" } }));
+    if (!listar) {
+      return res.json(await db().findMany({ orderBy: { id: "asc" } }));
+    }
+
+    const page = leerEnteroPositivo(req.query.page, 1, "page");
+    const limit = leerEnteroPositivo(req.query.limit, 10, "limit");
+
+    if (limit > 50) {
+      throw new ErrorHttp(400, "limit no puede ser mayor que 50");
+    }
+
+    const where = {};
+
+    if (listar.filtros.id && req.query.id !== undefined && req.query.id !== "") {
+      where.id = leerEnteroPositivo(req.query.id, undefined, "id");
+    }
+
+    if (listar.filtros.nombre) {
+      const nombre = String(req.query.nombre ?? "").trim();
+      if (nombre) {
+        where.nombre = { contains: nombre, mode: "insensitive" };
+      }
+    }
+
+    const [total, data] = await Promise.all([
+      db().count({ where }),
+      db().findMany({
+        where,
+        orderBy: { id: "asc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+    ]);
+
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+
+    res.json({ data, meta: { page, limit, total, totalPages } });
   }));
 
   router.get(`${base}/:id`, verificar, manejar(async (req, res) => {
@@ -128,6 +176,11 @@ for (const { ruta, modelo, campos } of recursos) {
   }));
 
   router.put(`${base}/:id`, verificar, autorizar("ADMIN"), manejar(async (req, res) => {
+    const data = preparar(campos, req.body, true);
+    res.json(await db().update({ where: { id: leerId(req.params.id) }, data }));
+  }));
+
+  router.patch(`${base}/:id`, verificar, autorizar("ADMIN"), manejar(async (req, res) => {
     const data = preparar(campos, req.body, true);
     res.json(await db().update({ where: { id: leerId(req.params.id) }, data }));
   }));

@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
+    "seed:usuarios": "node seed-usuarios.js",
     "postinstall": "prisma generate --config prisma7.config.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
