@@ -78,10 +78,18 @@
   },
 };
 
-const postsPaths = require("./posts.openapi");
-for (const [ruta, metodos] of Object.entries(postsPaths)) {
-  module.exports.paths[ruta] = { ...(module.exports.paths[ruta] || {}), ...metodos };
-}
+// Fusiona rutas preservando las claves de cada operación (parameters, responses, etc.)
+const fusionarPaths = (origen) => {
+  for (const [ruta, metodos] of Object.entries(origen)) {
+    const destino = module.exports.paths[ruta] || (module.exports.paths[ruta] = {});
+    for (const [metodo, operacion] of Object.entries(metodos)) {
+      destino[metodo] = { ...(destino[metodo] || {}), ...operacion };
+    }
+  }
+};
+
+fusionarPaths(require("./posts.openapi"));
+fusionarPaths(require("./videojuego.openapi"));
 // Agrupa TODAS las operaciones por método HTTP (GET, POST, PUT, DELETE)
 const metodosHttp = ["get", "post", "put", "delete"];
 

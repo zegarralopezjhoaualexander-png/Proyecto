@@ -12,6 +12,15 @@ datasource db {
   provider = "postgresql"
 }
 
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  nombre    String?
+  rol       String   @default("USER")
+  createdAt DateTime @default(now())
+}
+
 model Videojuego {
   id          Int             @id @default(autoincrement())
   nombre      String

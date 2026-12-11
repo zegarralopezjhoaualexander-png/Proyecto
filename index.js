@@ -4,11 +4,17 @@ const swaggerUi = require("swagger-ui-express");
 const openapi = require("./Docs/openapi.js");
 const productosController = require("./src/lib/controllers/productos.controllers.js");
 const rutasPost = require("./rutas.post.js");
+const rutasAuth = require("./rutas.auth.js");
+const videojuegoRutas = require("./src/lib/routes/videojuego.routes.js");
+const { verificar, autorizar } = require("./src/lib/middlewares/auth.js");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+
+// VIDEOJUEGO
+app.use("/api/Videojuego", videojuegoRutas);
 
 app.use("/api-Docs", swaggerUi.serve, swaggerUi.setup(openapi));
 
@@ -17,8 +23,11 @@ app.get("/", (req, res) => {
 });
 
 // POST
-app.post("/api/productos", productosController.crear);
+app.post("/api/productos", verificar, autorizar("ADMIN"), productosController.crear);
 app.use(rutasPost);
+
+// AUTH
+app.use(rutasAuth);
 
 // GET
 app.get("/api/saludo", (req, res) => {

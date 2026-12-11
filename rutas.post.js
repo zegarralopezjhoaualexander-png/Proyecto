@@ -1,6 +1,8 @@
 const express = require("express");
 const router = express.Router();
 
+const { verificar, autorizar } = require("./src/lib/middlewares/auth.js");
+
 // Ajusta esta ruta si tu prisma.js exporta distinto
 const prismaModule = require("./src/lib/prisma");
 const prisma = prismaModule.prisma || prismaModule;
@@ -51,15 +53,6 @@ const recursos = [
       estado: { type: "string", example: "PENDIENTE" },
       clienteId: { type: "integer", required: true, example: 1 },
       cuponId: { type: "integer", nullable: true, example: 1 },
-    },
-  },
-  {
-    ruta: "Videojuego",
-    modelo: "videojuego",
-    campos: {
-      nombre: { type: "string", required: true, example: "Zelda" },
-      fecha: { type: "string", format: "date", required: true, example: "2026-12-03" },
-      categoriaId: { type: "integer", nullable: true, example: 1 },
     },
   },
 ];
@@ -119,27 +112,27 @@ for (const { ruta, modelo, campos } of recursos) {
   const db = () => prisma[modelo];
   const base = `/api/${ruta}`;
 
-  router.get(base, manejar(async (req, res) => {
+  router.get(base, verificar, manejar(async (req, res) => {
     res.json(await db().findMany({ orderBy: { id: "asc" } }));
   }));
 
-  router.get(`${base}/:id`, manejar(async (req, res) => {
+  router.get(`${base}/:id`, verificar, manejar(async (req, res) => {
     const item = await db().findUnique({ where: { id: leerId(req.params.id) } });
     if (!item) return res.status(404).json({ error: "Registro no encontrado" });
     res.json(item);
   }));
 
-  router.post(base, manejar(async (req, res) => {
+  router.post(base, verificar, autorizar("ADMIN"), manejar(async (req, res) => {
     const data = preparar(campos, req.body, false);
     res.status(201).json(await db().create({ data }));
   }));
 
-  router.put(`${base}/:id`, manejar(async (req, res) => {
+  router.put(`${base}/:id`, verificar, autorizar("ADMIN"), manejar(async (req, res) => {
     const data = preparar(campos, req.body, true);
     res.json(await db().update({ where: { id: leerId(req.params.id) }, data }));
   }));
 
-  router.delete(`${base}/:id`, manejar(async (req, res) => {
+  router.delete(`${base}/:id`, verificar, autorizar("ADMIN"), manejar(async (req, res) => {
     res.json(await db().delete({ where: { id: leerId(req.params.id) } }));
   }));
 }

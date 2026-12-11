@@ -2,17 +2,6 @@ require("dotenv/config");
 const prisma = require("./src/lib/prisma");
 
 async function main() {
-    await prisma.videojuego.createMany({
-        data: [
-            { nombre: "FIFA 2026", fecha: new Date("2026-11-01T09:00:00") },
-            { nombre: "Minecraft", fecha: new Date("2026-11-02T10:00:00") },
-            { nombre: "Elden Ring", fecha: new Date("2026-11-03T11:00:00") },
-            { nombre: "Hollow Knight", fecha: new Date("2026-11-04T08:00:00") },
-            { nombre: "God of War", fecha: new Date("2026-11-05T07:00:00") },
-        ],
-    });
-    console.log("Juegos insertados correctamente");
-
     await prisma.categoria.createMany({
         data: [
             { nombre: "Deportes" },
@@ -23,6 +12,17 @@ async function main() {
         ],
     });
     console.log("Categorías insertadas correctamente");
+
+    await prisma.videojuego.createMany({
+        data: [
+            { nombre: "FIFA 2026", fecha: new Date("2026-11-01T09:00:00"), categoriaId: 1 },
+            { nombre: "Minecraft", fecha: new Date("2026-11-02T10:00:00"), categoriaId: 2 },
+            { nombre: "Elden Ring", fecha: new Date("2026-11-03T11:00:00"), categoriaId: 3 },
+            { nombre: "Hollow Knight", fecha: new Date("2026-11-04T08:00:00"), categoriaId: 5 },
+            { nombre: "God of War", fecha: new Date("2026-11-05T07:00:00"), categoriaId: 4 },
+        ],
+    });
+    console.log("Juegos insertados correctamente");
 
     await prisma.cliente.createMany({
         data: [
