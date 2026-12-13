@@ -142,10 +142,13 @@ module.exports = {
     },
     post: {
       summary: "Crea un Videojuego",
+      security: [{ bearerAuth: [] }],
       requestBody: { required: true, content: json(entrada) },
       responses: {
         201: { description: "Creado", content: json(videojuego) },
         400: error("Datos inválidos o categoría inexistente"),
+        401: error("Token no proporcionado, inválido o expirado"),
+        403: error("El usuario no tiene permiso"),
       },
     },
   },
@@ -160,19 +163,38 @@ module.exports = {
     },
     put: {
       summary: "Actualiza un Videojuego",
+      security: [{ bearerAuth: [] }],
       parameters: [idParam],
       requestBody: { required: true, content: json(entradaParcial) },
       responses: {
         200: { description: "Actualizado", content: json(videojuego) },
         400: error("Datos inválidos o categoría inexistente"),
+        401: error("Token no proporcionado, inválido o expirado"),
+        403: error("El usuario no tiene permiso"),
+        404: error("No encontrado"),
+      },
+    },
+    patch: {
+      summary: "Actualiza parcialmente un Videojuego",
+      security: [{ bearerAuth: [] }],
+      parameters: [idParam],
+      requestBody: { required: true, content: json(entradaParcial) },
+      responses: {
+        200: { description: "Actualizado", content: json(videojuego) },
+        400: error("Datos inválidos o categoría inexistente"),
+        401: error("Token no proporcionado, inválido o expirado"),
+        403: error("El usuario no tiene permiso"),
         404: error("No encontrado"),
       },
     },
     delete: {
       summary: "Elimina un Videojuego",
+      security: [{ bearerAuth: [] }],
       parameters: [idParam],
       responses: {
         200: { description: "Eliminado", content: json(videojuego) },
+        401: error("Token no proporcionado, inválido o expirado"),
+        403: error("El usuario no tiene permiso"),
         404: error("No encontrado"),
         409: error("Registro en uso por otra tabla"),
       },
