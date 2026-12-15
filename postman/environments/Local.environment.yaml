@@ -1,0 +1,16 @@
+name: Local
+values:
+  - key: baseUrl
+    value: 'http://127.0.0.1:3000'
+  - key: adminEmail
+    value: admin@videojuegoscheveres.com
+  - key: userEmail
+    value: user@videojuegoscheveres.com
+  - key: adminPassword
+    value: ''
+  - key: userPassword
+    value: ''
+  - key: tokenAdmin
+    value: ''
+  - key: tokenUsuario
+    value: ''

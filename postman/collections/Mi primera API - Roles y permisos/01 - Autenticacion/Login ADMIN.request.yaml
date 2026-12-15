@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{adminEmail}}",
+      "password": "{{adminPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login ADMIN devuelve 200", function () {
+        pm.response.to.have.status(200);
+      });
+      const json = pm.response.json();
+      if (json.token) {
+        pm.collectionVariables.set("tokenAdmin", json.token);
+        pm.environment.set("tokenAdmin", json.token);
+      }
+    language: text/javascript
+order: 1000

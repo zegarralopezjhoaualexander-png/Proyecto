@@ -1,0 +1,16 @@
+name: Render
+values:
+  - key: baseUrl
+    value: 'https://TU-SERVICIO.onrender.com'
+  - key: adminEmail
+    value: admin@videojuegoscheveres.com
+  - key: userEmail
+    value: user@videojuegoscheveres.com
+  - key: adminPassword
+    value: ''
+  - key: userPassword
+    value: ''
+  - key: tokenAdmin
+    value: ''
+  - key: tokenUsuario
+    value: ''

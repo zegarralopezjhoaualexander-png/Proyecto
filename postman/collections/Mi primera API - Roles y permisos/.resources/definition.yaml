@@ -1,0 +1,10 @@
+$kind: collection
+description: ""
+variables:
+  baseUrl: http://127.0.0.1:3000
+  adminEmail: admin@videojuegoscheveres.com
+  userEmail: user@videojuegoscheveres.com
+  adminPassword: ""
+  userPassword: ""
+  tokenAdmin: ""
+  tokenUsuario: ""

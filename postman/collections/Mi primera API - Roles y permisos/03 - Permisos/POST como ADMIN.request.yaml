@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/Videojuego"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{tokenAdmin}}
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Prueba administrador",
+      "fecha": "2026-12-15"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("ADMIN puede crear: 201", function () {
+        pm.response.to.have.status(201);
+      });
+    language: text/javascript
+order: 3000

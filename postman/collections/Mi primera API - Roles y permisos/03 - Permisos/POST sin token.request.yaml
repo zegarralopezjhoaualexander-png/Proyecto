@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/Videojuego"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nombre": "Prueba sin token",
+      "fecha": "2026-12-15"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Sin token devuelve 401", function () {
+        pm.response.to.have.status(401);
+      });
+    language: text/javascript
+order: 1000

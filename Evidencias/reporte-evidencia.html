@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Evidencia: Roles y permisos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #f4f6f8; color: #172033; }
+    h1 { color: #0b3ea8; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card { background: white; border-radius: 10px; padding: 16px; box-shadow: 0 2px 8px #ccd; }
+    .status { font-weight: bold; font-size: 20px; }
+    .ok { color: #16833b; }
+    .bad { color: #b42318; }
+    pre { background: #eef1f5; padding: 12px; border-radius: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Evidencia: Roles y permisos</h1>
+  <p>API: http://127.0.0.1:3000 | Fecha: 13/12/2026</p>
+  <div class="grid">
+    <section class="card">
+      <h2>1. Acceso público</h2>
+      <div class="status ok">HTTP 200</div>
+      <pre>GET /api/Videojuego
+Respuesta: lista de videojuegos</pre>
+    </section>
+    <section class="card">
+      <h2>2. Sin token</h2>
+      <div class="status bad">HTTP 401</div>
+      <pre>{"error":"Token no proporcionado"}</pre>
+    </section>
+    <section class="card">
+      <h2>3. Usuario normal USER</h2>
+      <div class="status bad">HTTP 403</div>
+      <pre>{"error":"No tienes permiso para acceder a este recurso"}</pre>
+    </section>
+    <section class="card">
+      <h2>4. Administrador ADMIN</h2>
+      <div class="status ok">HTTP 201</div>
+      <pre>Videojuego creado correctamente
+Registro eliminado después de la prueba</pre>
+    </section>
+  </div>
+</body>
+</html>
